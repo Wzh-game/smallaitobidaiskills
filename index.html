@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>通用推理增强系统 · 控制台 v2.0</title>
+<style>
+  :root{
+    --bg:#060a11;
+    --panel:#0e1624;
+    --panel2:#0a1220;
+    --line:#1c2a3f;
+    --line2:#27384f;
+    --text:#e6edf7;
+    --muted:#8ba0bd;
+    --dim:#5d7288;
+    --cyan:#38bdf8;
+    --violet:#a78bfa;
+    --green:#34d399;
+    --amber:#fbbf24;
+    --rose:#fb7185;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 520px at 8% -12%, #11263f 0%, transparent 62%),
+      radial-gradient(900px 480px at 98% -4%, #1c1733 0%, transparent 58%),
+      var(--bg);
+    color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size:14px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .top{
+    max-width:1420px; margin:0 auto; padding:22px 20px 8px;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; gap:14px; align-items:flex-start; }
+  .logo{
+    width:42px;height:42px;border-radius:12px; flex:0 0 auto;
+    background:linear-gradient(145deg, rgba(56,189,248,.22), rgba(167,139,250,.18));
+    border:1px solid var(--line2);
+    display:grid;place-items:center; font-size:19px; color:var(--cyan);
+    box-shadow:0 0 22px rgba(56,189,248,.12) inset;
+  }
+  h1{ font-size:19px; margin:2px 0 4px; letter-spacing:.2px; font-weight:650; }
+  h1 .ver{ font-size:11px; color:var(--cyan); border:1px solid rgba(56,189,248,.35); border-radius:20px; padding:1px 8px; margin-left:8px; vertical-align:middle; font-weight:500; letter-spacing:.5px; }
+  .sub{ margin:0; color:var(--muted); font-size:12.5px; max-width:720px; }
+  .stats{ display:flex; gap:10px; }
+  .stat{
+    min-width:88px; padding:8px 12px; border-radius:11px;
+    background:rgba(255,255,255,.02); border:1px solid var(--line);
+  }
+  .stat b{ display:block; font-size:17px; font-family:var(--mono); color:var(--text); line-height:1.2; }
+  .stat span{ font-size:11px; color:var(--dim); }
+
+  .wrap{
+    max-width:1420px; margin:0 auto; padding:14px 20px 64px;
+    display:grid; grid-template-columns:392px minmax(0,1fr); gap:16px; align-items:start;
+  }
+  @media (max-width:1020px){ .wrap{ grid-template-columns:1fr; } }
+
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 42%), var(--panel);
+    border:1px solid var(--line); border-radius:16px; padding:16px;
+    box-shadow:0 18px 40px -28px rgba(0,0,0,.9);
+  }
+  .lbl{ display:block; font-size:11.5px; letter-spacing:.6px; color:var(--dim); text-transform:uppercase; margin:0 0 7px; }
+
+  textarea, select, input[type=text], input[type=password]{
+    width:100%; background:var(--panel2); color:var(--text);
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-family:inherit; font-size:13.5px; line-height:1.6; outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{ resize:vertical; min-height:130px; }
+  textarea:focus, select:focus, input:focus{ border-color:rgba(56,189,248,.55); box-shadow:0 0 0 3px rgba(56,189,248,.09); }
+  textarea::placeholder{ color:#40546b; }
+
+  .seg{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:14px; }
+  .seg button{
+    background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+    border-radius:9px; padding:8px 4px; font-size:12px; cursor:pointer; font-family:var(--mono);
+    transition:all .15s;
+  }
+  .seg button:hover{ border-color:var(--line2); color:var(--text); }
+  .seg button.on{ background:rgba(56,189,248,.12); border-color:rgba(56,189,248,.5); color:#bae6fd; box-shadow:0 0 0 1px rgba(56,189,248,.15) inset; }
+
+  .btn{
+    width:100%; margin-top:14px; padding:11px; border-radius:11px; cursor:pointer;
+    border:1px solid rgba(56,189,248,.45);
+    background:linear-gradient(180deg, rgba(56,189,248,.22), rgba(56,189,248,.10));
+    color:#dff3ff; font-size:13.5px; font-weight:600; letter-spacing:.3px;
+    transition:all .15s; font-family:inherit;
+  }
+  .btn:hover{ border-color:rgba(56,189,248,.8); background:linear-gradient(180deg, rgba(56,189,248,.32), rgba(56,189,248,.14)); }
+  .btn:active{ transform:translateY(1px); }
+  .btn.ghost{ background:rgba(255,255,255,.03); border-color:var(--line2); color:var(--muted); font-weight:500; }
+  .btn.ghost:hover{ color:var(--text); border-color:#3a4e6b; }
+  .hint{ font-size:11.5px; color:var(--dim); margin:8px 0 0; text-align:center; }
+
+  details.adv{ margin-top:16px; border-top:1px dashed var(--line); padding-top:12px; }
+  details.adv summary{ cursor:pointer; font-size:12.5px; color:var(--muted); list-style:none; }
+  details.adv summary::-webkit-details-marker{ display:none; }
+  details.adv summary::before{ content:"▸ "; color:var(--dim); }
+  details.adv[open] summary::before{ content:"▾ "; }
+  .adv-body{ margin-top:10px; display:grid; gap:8px; }
+  .adv-body input{ font-family:var(--mono); font-size:12px; }
+  .adv-note{ font-size:11px; color:var(--dim); line-height:1.55; }
+
+  .tabs{ display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    padding:8px 13px; border-radius:10px; cursor:pointer; font-size:12.5px; font-family:inherit;
+    transition:all .15s; display:flex; align-items:center; gap:7px;
+  }
+  .tabs button .n{ font-family:var(--mono); font-size:10.5px; color:var(--dim); }
+  .tabs button:hover{ color:var(--text); border-color:var(--line2); }
+  .tabs button.on{ background:rgba(167,139,250,.12); border-color:rgba(167,139,250,.45); color:#e9e3ff; }
+  .tabs button.on .n{ color:var(--violet); }
+
+  .pane{ display:none; }
+  .pane.on{ display:block; }
+
+  .block{ margin-bottom:14px; }
+  .block-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+  .block-h h3{ margin:0; font-size:12.5px; color:var(--muted); font-weight:600; letter-spacing:.4px; }
+  .copy{
+    background:rgba(255,255,255,.03); border:1px solid var(--line); color:var(--dim);
+    font-size:11px; padding:4px 9px; border-radius:7px; cursor:pointer; font-family:inherit;
+    transition:all .15s;
+  }
+  .copy:hover{ color:var(--cyan); border-color:rgba(56,189,248,.4); }
+  .copy.done{ color:var(--green); border-color:rgba(52,211,153,.45); }
+
+  pre{
+    margin:0; padding:13px 14px; border-radius:11px;
+    background:var(--panel2); border:1px solid var(--line);
+    font-family:var(--mono); font-size:12.3px; line-height:1.72;
+    white-space:pre-wrap; word-break:break-word; color:#cbd9ea;
+    max-height:520px; overflow:auto;
+  }
+  pre.tall{ max-height:640px; }
+  pre::-webkit-scrollbar{ width:9px; height:9px; }
+  pre::-webkit-scrollbar-thumb{ background:#1f2f45; border-radius:6px; }
+
+  .meta{ display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:8px; margin-bottom:14px; }
+  .cell{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
+  .cell span{ display:block; font-size:10.5px; color:var(--dim); letter-spacing:.4px; margin-bottom:2px; }
+  .cell b{ font-family:var(--mono); font-size:13px; font-weight:600; color:#d7e6f7; }
+
+  table{ width:100%; border-collapse:collapse; font-size:12px; }
+  th{ text-align:left; color:var(--dim); font-weight:600; font-size:11px; letter-spacing:.4px; padding:7px 9px; border-bottom:1px solid var(--line); }
+  td{ padding:8px 9px; border-bottom:1px solid rgba(28,42,63,.55); vertical-align:top; color:#c3d2e4; }
+  tr:last-child td{ border-bottom:none; }
+  td.k{ font-family:var(--mono); color:var(--cyan); white-space:nowrap; }
+  td.op{ font-family:var(--mono); color:var(--violet); white-space:nowrap; font-size:11.5px; }
+
+  .listing{ font-family:var(--mono); font-size:12.2px; line-height:1.85; }
+  .listing .addr{ color:#3f546c; margin-right:12px; }
+  .listing .op{ display:inline-block; min-width:82px; color:var(--violet); }
+  .listing .op.init{ color:var(--cyan); }
+  .listing .op.call{ color:var(--violet); }
+  .listing .op.emit{ color:var(--green); }
+  .listing .op.constrain{ color:var(--amber); }
+  .listing .arg{ color:#b9cade; }
+
+  .status{ font-size:12px; padding:9px 12px; border-radius:9px; margin-bottom:10px; display:none; }
+  .status.show{ display:block; }
+  .status.err{ background:rgba(251,113,133,.1); border:1px solid rgba(251,113,133,.35); color:#ffc9d2; }
+  .status.ok{ background:rgba(52,211,153,.09); border:1px solid rgba(52,211,153,.3); color:#a7f3d0; }
+
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:700px){ .row2{ grid-template-columns:1fr; } }
+
+  footer{ max-width:1420px; margin:0 auto; padding:0 20px 40px; color:var(--dim); font-size:11.5px; text-align:center; }
+  .kbd{ font-family:var(--mono); border:1px solid var(--line2); border-radius:5px; padding:0 5px; font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div>
+      <h1>通用推理增强系统 <span class="ver">v2.0</span></h1>
+      <p class="sub">输入一个任务 → 装配出可执行的推理提示词 → 反编译出这套系统的内部结构 → 生成可直接调用的 API 请求。模型无关，任何模型都能套。</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="statLv">L3</b><span>推理档位</span></div>
+    <div class="stat"><b id="statMods">8</b><span>激活模块</span></div>
+    <div class="stat"><b id="statTok">0</b><span>估算 Token</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 左：输入 -->
+  <section class="panel">
+    <label class="lbl" for="task">任务描述</label>
+    <textarea id="task" spellcheck="false">我们要不要自建物流？给出判断和理由。</textarea>
+
+    <label class="lbl" style="margin-top:14px">推理强度</label>
+    <div class="seg" id="levelSeg"></div>
+
+    <label class="lbl" for="domain">任务领域（决定输出结构与专家视角）</label>
+    <select id="domain"></select>
+
+    <button class="btn" id="btnCompose">生成系统输出</button>
+    <p class="hint">按 <span class="kbd">Ctrl</span> / <span class="kbd">⌘</span> + <span class="kbd">Enter</span> 快速生成</p>
+
+    <details class="adv">
+      <summary>模型 API 配置（可选，用于「运行」页）</summary>
+      <div class="adv-body">
+        <input type="text" id="baseUrl" value="https://api.openai.com/v1" placeholder="Base URL，如 https://api.deepseek.com/v1" />
+        <input type="text" id="modelName" value="gpt-4o-mini" placeholder="模型名" />
+        <input type="password" id="apiKey" placeholder="API Key（只存在你本机浏览器里）" autocomplete="off" />
+        <p class="adv-note">Key 只保存在当前页面内存，不会上传到任何服务器。浏览器直连若被跨域拦截，用「API」页里的 Python / curl 片段本地跑。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 右：输出 -->
+  <section>
+    <div class="tabs" id="tabs">
+      <button data-tab="prompt" class="on"><span class="n">01</span>系统输出</button>
+      <button data-tab="decompile"><span class="n">02</span>反编译</button>
+      <button data-tab="api"><span class="n">03</span>API</button>
+      <button data-tab="run"><span class="n">04</span>运行</button>
+    </div>
+
+    <!-- 01 系统输出 -->
+    <div class="pane on" id="pane-prompt">
+      <div class="panel">
+        <div class="block">
+          <div class="block-h">
+            <h3>SYSTEM MESSAGE · 装配后的系统提示词</h3>
+            <button class="copy" data-copy="outSystem">复制</button>
+          </div>
+          <pre id="outSystem" class="tall"></pre>
+        </div>
+        <div class="block" style="margin-bottom:0">
+          <div class="block-h">
+            <h3>USER MESSAGE · 用户消息</h3>
+            <button class="copy" data-copy="outUser">复制</button>
+          </div>
+          <pre id="outUser"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 反编译 -->
+    <div class="pane" id="pane-decompile">
+      <div class="panel">
+        <div class="meta" id="decMeta"></div>
+
+        <div class="block">
+          <div class="block-h">
+            <h3>DECOMPILED LISTING · 指令流</h3>
+            <button class="copy" data-copy="outListing">复制</button>
+          </div>
+          <pre id="outListing" class="listing"></pre>
+        </div>
+
+        <div class="block">
+          <div class="block-h">
+            <h3>MODULE TABLE · 模块贡献</h3>
+          </div>
+          <div style="overflow:auto">
+            <table id="modTable">
+              <thead><tr><th style="width:92px">模块</th><th style="width:132px">操作码</th><th>注入的指令</th><th style="width:150px">产出</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="block" style="margin-bottom:0">
+          <div class="block-h">
+            <h3>ARTIFACT · 反编译产物（这就是可复用的系统规格）</h3>
+            <span>
+              <button class="copy" id="btnDownload">下载 .json</button>
+              <button class="copy" data-copy="outSpec">复制 JSON</button>
+            </span>
+          </div>
+          <pre id="outSpec"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 API -->
+    <div class="pane" id="pane-api">
+      <div class="panel">
+        <div class="block">
+          <div class="block-h"><h3>ENDPOINT</h3></div>
+          <pre id="outEndpoint"></pre>
+        </div>
+        <div class="block">
+          <div class="block-h">
+            <h3>REQUEST BODY · chat/completions</h3>
+            <button class="copy" data-copy="outBody">复制</button>
+          </div>
+          <pre id="outBody"></pre>
+        </div>
+        <div class="row2">
+          <div class="block">
+            <div class="block-h">
+              <h3>curl</h3>
+              <button class="copy" data-copy="outCurl">复制</button>
+            </div>
+            <pre id="outCurl"></pre>
+          </div>
+          <div class="block">
+            <div class="block-h">
+              <h3>python</h3>
+              <button class="copy" data-copy="outPy">复制</button>
+            </div>
+            <pre id="outPy"></pre>
+          </div>
+        </div>
+        <div class="block" style="margin-bottom:0">
+          <div class="block-h">
+            <h3>FLATTENED · 单条消息等价版（给没有 system 角色的模型用）</h3>
+            <button class="copy" data-copy="outFlat">复制</button>
+          </div>
+          <pre id="outFlat"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 运行 -->
+    <div class="pane" id="pane-run">
+      <div class="panel">
+        <div class="status" id="runStatus"></div>
+        <button class="btn" id="btnRun" style="margin-top:0">用上方配置的 API 运行</button>
+        <p class="hint" style="text-align:left; margin-bottom:14px">需要先在左侧「模型 API 配置」里填 Base URL、模型名、Key。</p>
+        <div class="block" style="margin-bottom:0">
+          <div class="block-h">
+            <h3>MODEL OUTPUT · 模型返回</h3>
+            <button class="copy" data-copy="outRun">复制</button>
+          </div>
+          <pre id="outRun" class="tall"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>通用推理增强协议 · 纯提示词、模型无关 · 页面为单文件，可直接另存或托管到 GitHub Pages</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ 系统内核：模块 / 档位 / 领域 ============ */
+  var MODULES = {
+    M1:{name:"任务解构", op:"decompose", desc:"拆出核心问题、已知条件、隐含约束、成功标准", emit:"4 项解构", block:"先写出「要回答的核心问题 / 已知条件 / 隐含约束 / 成功标准」四项；四项没写清之前，不要开始作答。"},
+    M2:{name:"思维链", op:"chain_of_thought", desc:"每步给出依据与推论，禁止跳步", emit:"编号推理链", block:"逐步推理：每一步写成「依据 → 推论」，关键步骤编号，禁止跳步或把多步并成一句。"},
+    M3:{name:"专家激活", op:"expert_persona", desc:"用领域专家的视角与维度切入", emit:"专业切入维度", block:"以该领域资深从业者的身份作答：先说明你会从哪几个专业维度切入，再展开分析。"},
+    M4:{name:"多路径探索", op:"multi_path", desc:"独立产出多条思路并择优", emit:"2 条独立路径 + 取舍", block:"独立给出 2 条思路不同的解法，各自推演到结论，再比较优劣并明确说明取舍理由。"},
+    M5:{name:"自我批判", op:"self_critique", desc:"找初稿最薄弱处并修正", emit:"薄弱点 + 修正", block:"初稿完成后，指出最薄弱的 1-2 处，说明它可能错在哪，并给出修正后的表述。"},
+    M6:{name:"对抗验证", op:"adversarial", desc:"构造反例或反方论证检验结论", emit:"反驳 + 结论修订", block:"扮演反方：构造最有力的反驳或反例，检验结论是否仍然成立；若不成立，修正结论。"},
+    M7:{name:"元认知监控", op:"meta_cognition", desc:"标注置信度与所需补充信息", emit:"置信度标注", block:"对关键结论标注置信度（高 / 中 / 低），并说明需要补充什么信息才能提高置信度。"},
+    M8:{name:"迭代精炼", op:"refine", desc:"基于批判结果产出第二版", emit:"第二版 + 变更说明", block:"基于批判与反驳的结果输出第二版：只保留经得起检验的部分，并说明这一版改了什么。"},
+    M9:{name:"结构化输出", op:"structured_output", desc:"按固定段落交付", emit:"固定段落结构", block:"严格按「输出结构」章节规定的段落顺序与标题作答，不增删段落。"}
+  };
+
+  var LEVELS = {
+    L1:{key:"L1", label:"L1 快速", modules:["M1","M2","M9"], paths:1, rounds:0, temp:0.2, note:"轻量：只做拆解 + 逐步 + 结构化，适合简单问答。"},
+    L2:{key:"L2", label:"L2 标准", modules:["M1","M2","M3","M5","M9"], paths:1, rounds:1, temp:0.3, note:"默认档：加入专家视角与一轮自我批判。"},
+    L3:{key:"L3", label:"L3 深度", modules:["M1","M2","M3","M4","M5","M6","M7","M9"], paths:2, rounds:1, temp:0.4, note:"深度档：多路径 + 对抗验证 + 置信度标注。"},
+    L4:{key:"L4", label:"L4 极限", modules:["M1","M2","M3","M4","M5","M6","M7","M8","M9"], paths:3, rounds:2, temp:0.6, note:"极限档：全模块 + 三轮采样 + 两轮自检。"}
+  };
+
+  var DOMAINS = {
+    auto:{key:"auto", label:"自动识别", role:"严谨的分析者", block:"按任务性质自行判断应采用的专业视角，并在开头说明你选择了哪种视角以及为什么。",
+      structure:["结论（1-3 句）","关键推理（编号步骤）","依据 / 证据","不确定性与边界","下一步建议"]},
+    coding:{key:"coding", label:"编程 / 工程", role:"资深软件工程师", block:"先澄清需求边界与运行环境，再给方案；代码必须可直接运行，并附边界用例与已知风险。",
+      structure:["结论 / 方案概述","关键推理与取舍","代码（含必要注释）","边界与测试用例","已知风险与未验证点"]},
+    writing:{key:"writing", label:"写作 / 文案", role:"资深编辑与写作者", block:"先明确读者与目的，再定结构；正文避免空话，每段必须有信息增量。",
+      structure:["立意与读者","结构提纲","正文","自查：删掉哪些空话、改掉哪些毛病"]},
+    image:{key:"image", label:"图像 / 视觉", role:"视觉导演与提示词工程师", block:"把画面拆成主体 / 环境 / 构图 / 风格 / 光线 / 细节六要素，再合成提示词；同时给出负向提示词与参数建议。",
+      structure:["画面构思（主体 / 环境 / 构图）","正向提示词","负向提示词","参数建议（比例 / 风格 / 镜头）","备选方案"]},
+    decision:{key:"decision", label:"决策 / 判断", role:"决策顾问", block:"先列决策标准与权重，再逐项打分；必须包含反面论证与「什么情况下需要重新判断」的触发条件。",
+      structure:["推荐选项","决策标准与权重","关键推理","反面论证","触发复核的条件"]},
+    analysis:{key:"analysis", label:"分析 / 研究", role:"数据分析师与研究者", block:"先给发现，再给证据链；严格区分相关与因果，标注样本、口径与时间范围。",
+      structure:["核心发现（1-3 条）","数据与推理链","反例 / 其他解释","结论的适用边界","建议动作"]},
+    math:{key:"math", label:"数学 / 逻辑", role:"数学解题专家", block:"步骤必须可复验；最后用代入、量纲或特例做一次检验。",
+      structure:["答案","解题步骤（可复验）","检验（代入 / 量纲 / 特例）","易错点"]}
+  };
+
+  /* ============ 状态 ============ */
+  var S = { level:"L3", domain:"decision", system:"", user:"", spec:null, listing:[] };
+
+  /* ============ 工具 ============ */
+  function $(id){ return document.getElementById(id); }
+  function estTokens(s){
+    var cjk = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+    var other = s.length - cjk;
+    return Math.round(cjk * 0.95 + other / 3.6);
+  }
+  function pad4(n){ var s = String(n); while(s.length < 4) s = "0" + s; return s; }
+
+  /* ============ 组装 ============ */
+  function compose(){
+    var task = ($("task").value || "").trim();
+    var L = LEVELS[S.level];
+    var D = DOMAINS[S.domain];
+    var mods = L.modules.map(function(k){ var m = MODULES[k]; return {key:k, name:m.name, op:m.op, block:m.block, emit:m.emit}; });
+
+    var sys = [];
+    sys.push("【系统】通用推理增强协议 v2.0");
+    sys.push("档位：" + L.label + " ｜ 领域：" + D.label);
+    sys.push("");
+    sys.push("【角色】" + D.role);
+    sys.push("【任务】用户消息中的「任务」即本次要解决的问题；若含【补充材料】，一并作为事实依据。");
+    sys.push("");
+    sys.push("【执行协议】");
+    mods.forEach(function(m, i){
+      sys.push((i + 1) + ". 【" + m.name + "】" + m.block);
+    });
+    sys.push("");
+    sys.push("【领域要求】" + D.block);
+    if (L.paths > 1) sys.push("【采样】独立产出 " + L.paths + " 条路径，各自成立后再比较；不要用同一条思路换个说法冒充多条。");
+    if (L.rounds > 0) sys.push("【自检】完成初稿后，做 " + L.rounds + " 轮「找错 → 修正」，只有通过自检的部分才进入最终输出。");
+    sys.push("");
+    sys.push("【硬约束】");
+    sys.push("- 事实不确定就标注「不确定」，禁止编造数据、引用、来源。");
+    sys.push("- 每个论断都要有依据；没有依据的写成「推断」。");
+    sys.push("- 不用空话套话，不重复题目原话凑字数。");
+    sys.push("- 信息不足时：先列出缺口，再给现有信息下的最佳判断。");
+    sys.push("- 数学 / 逻辑步骤必须可复验。");
+    sys.push("");
+    sys.push("【输出结构】");
+    sys.push("严格按以下段落输出，标题原样保留，不增删段落：");
+    D.structure.forEach(function(s, i){ sys.push((i + 1) + ". " + s); });
+
+    S.system = sys.join("\n");
+    S.user = "【任务】" + (task || "（未填写任务）");
+
+    /* 指令流 */
+    var lines = [], addr = 0;
+    function push(op, arg){ lines.push({addr:pad4(addr++), op:op, arg:arg}); }
+    push("INIT", "protocol=universal-reasoning-booster/2.0  level=" + L.key + "  domain=" + D.key);
+    push("ROLE", "\"" + D.role + "\"");
+    push("INPUT", "task=\"" + (task.length > 30 ? task.slice(0, 30) + "…" : task) + "\"  len=" + task.length);
+    mods.forEach(function(m){ push("CALL", m.key + "." + m.op + "  → " + m.emit); });
+    push("CONSTRAIN", "no_fabrication · cite_basis · mark_uncertainty · no_fluff");
+    push("EMIT", "answer  sections=" + D.structure.length);
+    S.listing = lines;
+
+    S.spec = {
+      artifact: "universal-reasoning-booster",
+      version: "2.0.0",
+      level: L.key,
+      level_name: L.label,
+      domain: D.key,
+      modules: mods.map(function(m){ return {id:m.key, name:m.name, op:m.op, inject:m.block}; }),
+      sampling: {paths:L.paths, critique_rounds:L.rounds, temperature:L.temp},
+      output_schema: D.structure,
+      messages: [
+        {role:"system", content:S.system},
+        {role:"user", content:S.user}
+      ]
+    };
+
+    render();
+  }
+
+  /* ============ 渲染 ============ */
+  function render(){
+    var L = LEVELS[S.level], D = DOMAINS[S.domain];
+
+    $("outSystem").textContent = S.system;
+    $("outUser").textContent = S.user;
+
+    var totalTok = estTokens(S.system + S.user);
+    $("statLv").textContent = L.key;
+    $("statMods").textContent = String(L.modules.length);
+    $("statTok").textContent = totalTok;
+
+    /* 反编译头部 */
+    var meta = [
+      ["ARTIFACT", "URB · 推理增强"],
+      ["VERSION", "2.0.0"],
+      ["LEVEL", L.key + " · " + L.label.split(" ")[1]],
+      ["DOMAIN", D.key],
+      ["MODULES", L.modules.length + " / 9"],
+      ["PATHS", String(L.paths)],
+      ["SELF-CHECK", L.rounds + " 轮"],
+      ["TEMPERATURE", String(L.temp)],
+      ["EST. TOKENS", String(totalTok)]
+    ];
+    var html = "";
+    meta.forEach(function(p){
+      html += "<div class='cell'><span>" + p[0] + "</span><b>" + escapeHtml(p[1]) + "</b></div>";
+    });
+    $("decMeta").innerHTML = html;
+
+    /* 指令流 */
+    var lh = "";
+    S.listing.forEach(function(l){
+      var cls = l.op.toLowerCase();
+      lh += "<div><span class='addr'>" + l.addr + "</span><span class='op " + cls + "'>" + l.op + "</span><span class='arg'>" + escapeHtml(l.arg) + "</span></div>";
+    });
+    $("outListing").innerHTML = lh;
+
+    /* 模块表 */
+    var tb = $("modTable").querySelector("tbody");
+    var rows = "";
+    S.spec.modules.forEach(function(m){
+      rows += "<tr><td class='k'>" + m.id + " " + m.name + "</td><td class='op'>" + m.op + "</td><td>" + escapeHtml(m.inject) + "</td><td>" + escapeHtml(MODULES[m.id].emit) + "</td></tr>";
+    });
+    tb.innerHTML = rows;
+
+    /* 产物 JSON */
+    $("outSpec").textContent = JSON.stringify(S.spec, null, 2);
+
+    /* API */
+    var base = ($("baseUrl").value || "https://api.openai.com/v1").replace(/\/+$/, "");
+    var model = ($("modelName").value || "gpt-4o-mini").trim();
+    $("outEndpoint").textContent =
+      "POST " + base + "/chat/completions\n" +
+      "Authorization: Bearer <YOUR_API_KEY>\n" +
+      "Content-Type: application/json";
+
+    var body = {
+      model: model,
+      temperature: L.temp,
+      messages: [
+        {role:"system", content:S.system},
+        {role:"user", content:S.user}
+      ]
+    };
+    var bodyStr = JSON.stringify(body, null, 2);
+    $("outBody").textContent = bodyStr;
+
+    $("outCurl").textContent =
+      "curl -s " + base + "/chat/completions \\\n" +
+      "  -H \"Content-Type: application/json\" \\\n" +
+      "  -H \"Authorization: Bearer $API_KEY\" \\\n" +
+      "  -d '" + bodyStr.replace(/'/g, "'\\''") + "'";
+
+    $("outPy").textContent =
+      "from openai import OpenAI\n\n" +
+      "client = OpenAI(\n" +
+      "    base_url=\"" + base + "\",\n" +
+      "    api_key=\"sk-...\"\n" +
+      ")\n\n" +
+      "resp = client.chat.completions.create(\n" +
+      "    model=\"" + model + "\",\n" +
+      "    temperature=" + L.temp + ",\n" +
+      "    messages=[\n" +
+      "        {\"role\": \"system\", \"content\": SYSTEM_PROMPT},\n" +
+      "        {\"role\": \"user\", \"content\": USER_PROMPT},\n" +
+      "    ],\n" +
+      ")\n" +
+      "print(resp.choices[0].message.content)";
+
+    $("outFlat").textContent =
+      S.system + "\n\n" +
+      "—— 以下是用户消息 ——\n\n" +
+      S.user;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  /* ============ 交互 ============ */
+  function buildControls(){
+    var seg = $("levelSeg");
+    seg.innerHTML = "";
+    ["L1","L2","L3","L4"].forEach(function(k){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = k;
+      b.dataset.level = k;
+      b.title = LEVELS[k].note;
+      if (k === S.level) b.className = "on";
+      b.addEventListener("click", function(){
+        S.level = k;
+        Array.prototype.forEach.call(seg.children, function(c){ c.className = (c.dataset.level === k) ? "on" : ""; });
+        compose();
+      });
+      seg.appendChild(b);
+    });
+
+    var sel = $("domain");
+    sel.innerHTML = "";
+    Object.keys(DOMAINS).forEach(function(k){
+      var o = document.createElement("option");
+      o.value = k;
+      o.textContent = DOMAINS[k].label;
+      if (k === S.domain) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function(){ S.domain = sel.value; compose(); });
+  }
+
+  function activate(tab){
+    var tabs = $("tabs");
+    Array.prototype.forEach.call(tabs.children, function(c){
+      c.className = (c.dataset.tab === tab) ? "on" : "";
+    });
+    ["prompt","decompile","api","run"].forEach(function(t){
+      $("pane-" + t).className = "pane" + (t === tab ? " on" : "");
+    });
+  }
+
+  function bindTabs(){
+    var tabs = $("tabs");
+    tabs.addEventListener("click", function(e){
+      var b = e.target.closest("button");
+      if (!b) return;
+      activate(b.dataset.tab);
+      try { history.replaceState(null, "", "#" + b.dataset.tab); } catch(err){}
+    });
+  }
+
+  function bindCopy(){
+    document.addEventListener("click", function(e){
+      var b = e.target.closest(".copy");
+      if (!b) return;
+      var el = $(b.dataset.copy);
+      if (!el) return;
+      var text = el.textContent;
+      var done = function(){
+        var old = b.textContent;
+        b.textContent = "已复制";
+        b.className = "copy done";
+        setTimeout(function(){ b.textContent = old; b.className = "copy"; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  }
+
+  function fallbackCopy(text, cb){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); cb(); } catch(err){}
+    document.body.removeChild(ta);
+  }
+
+  function setStatus(msg, kind){
+    var el = $("runStatus");
+    el.textContent = msg;
+    el.className = "status show " + (kind || "");
+  }
+
+  function runModel(){
+    var base = ($("baseUrl").value || "").replace(/\/+$/, "");
+    var key = ($("apiKey").value || "").trim();
+    var model = ($("modelName").value || "").trim();
+    if (!base || !key || !model){
+      setStatus("请先在左侧「模型 API 配置」里填好 Base URL、模型名、API Key。", "err");
+      return;
+    }
+    setStatus("请求中…", "");
+    $("outRun").textContent = "";
+    var L = LEVELS[S.level];
+    var body = {
+      model: model,
+      temperature: L.temp,
+      messages: [
+        {role:"system", content:S.system},
+        {role:"user", content:S.user}
+      ]
+    };
+    fetch(base + "/chat/completions", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "Authorization":"Bearer " + key},
+      body: JSON.stringify(body)
+    }).then(function(r){
+      return r.text().then(function(t){
+        if (!r.ok) throw new Error("HTTP " + r.status + " " + t.slice(0, 300));
+        return JSON.parse(t);
+      });
+    }).then(function(data){
+      var txt = "";
+      try { txt = data.choices[0].message.content; } catch(e){ txt = JSON.stringify(data, null, 2); }
+      $("outRun").textContent = txt;
+      var u = data.usage || {};
+      setStatus("完成 · prompt " + (u.prompt_tokens || "?") + " tokens / completion " + (u.completion_tokens || "?") + " tokens", "ok");
+    }).catch(function(err){
+      setStatus("失败：" + err.message + "（若为跨域错误，请改用「API」页的 Python / curl 片段）", "err");
+    });
+  }
+
+  function bindDownload(){
+    $("btnDownload").addEventListener("click", function(){
+      if (!S.spec) return;
+      var blob = new Blob([JSON.stringify(S.spec, null, 2)], {type:"application/json;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "reasoning-api-spec-" + S.spec.level + "-" + S.spec.domain + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    });
+  }
+
+  /* ============ 启动 ============ */
+  buildControls();
+  bindTabs();
+  bindCopy();
+  bindDownload();
+
+  $("btnCompose").addEventListener("click", compose);
+  $("btnRun").addEventListener("click", runModel);
+  $("domain").addEventListener("change", function(){ S.domain = $("domain").value; compose(); });
+
+  document.addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); compose(); }
+  });
+
+  ["baseUrl","modelName"].forEach(function(id){
+    $(id).addEventListener("change", function(){ if (S.spec) render(); });
+  });
+
+  compose();
+
+  var initTab = (location.hash || "").replace("#", "");
+  if (["prompt","decompile","api","run"].indexOf(initTab) >= 0) activate(initTab);
+
+  window.addEventListener("hashchange", function(){
+    var t = (location.hash || "").replace("#", "");
+    if (["prompt","decompile","api","run"].indexOf(t) >= 0) activate(t);
+  });
+})();
+</script>
+</body>
+</html>
